@@ -38,6 +38,7 @@ window.logIn = async function (user, key) {
     //Clear input fields
     document.getElementById("userName").value = "";
     document.getElementById("password").value = "";
+    document.getElementById("LogIn").style.display = "none";
     //Attempt Server-side login.
     var result = await httpsCallable(fbFunctions, "attemptLogIn")({
         user: user,
@@ -46,22 +47,73 @@ window.logIn = async function (user, key) {
     //Check success.
     if (result.data != "Log In Failed!") {
         //Set session info.
-        console.log(document.cookie)
-        console.log(client)
         client.ExPat.User = user;
         client.ExPat.Session = result.data;
         updateCookie();
 
-        //Swap Login for Declaration.
-        document.getElementById("LogIn").setAttribute("Hidden", "True");
+        //Show Declaration or failure.
         document.getElementById("ExPatDeclaration").removeAttribute("Hidden", "True");
 
         //Get Club Memberships
         var clubs = await inquire("Memberships");
-        populateExplorer(clubDirect, clubs, "clubs", "loadRooms(this.innerText)")
+        await populateExplorer(clubDirect, clubs, "clubs", "loadRooms(this.innerText)");
+
+        clubDirect.insertAdjacentHTML(
+            "beforeend",
+            "<div id='newClubButton' onclick='createClub()'>+</div>"
+        );
+
+        //Load User Settings
+        document.getElementById("UserSettingsNameDisplay").innerText = user;
+        document.getElementById("RoomSettings").style.display = "flex";
+        loadUserSettings()
 
 
     } else document.getElementById("LogIn").innerHTML = "Log in failed.";
+}
+window.logout = async function () {
+    //Set session info.
+    client.ExPat.User = "Signed-Out";
+    client.ExPat.Session = "None";
+    updateCookie();
+
+    //Swap Login for Declaration.
+    document.getElementById("LogIn").style.display = "flex";
+    document.getElementById("ExPatDeclaration").setAttribute("Hidden", "True");
+
+    clubDirect.innerHTML = "";
+    roomDirect.innerHTML = "";
+}
+//Auto logIn
+window.autoLogIn = async function (user, key) {
+    //Attempt Server-side login.
+    var result = await inquire("confirmToken")
+
+    //Check success.
+    if (result.data != "Log In Failed!") {
+        //Swap Login for Declaration.
+        document.getElementById("LogIn").style.display = "none";
+        document.getElementById("ExPatDeclaration").removeAttribute("Hidden", "True");
+
+        //Get Club Memberships
+        var clubs = await inquire("Memberships");
+        await populateExplorer(clubDirect, clubs, "clubs", "loadRooms(this.innerText)")
+        clubDirect.insertAdjacentHTML(
+            "beforeend",
+            "<div id='newClubButton' onclick='createClub()'>+</div>"
+        );
+
+
+    } else document.getElementById("LogIn").innerHTML = "Log in failed.";
+    
+    //Load User Settings
+        document.getElementById("UserSettingsNameDisplay").innerText = client.ExPat.User;
+        document.getElementById("RoomSettings").style.display = "flex";
+        loadUserSettings()
+}
+
+window.loadUserSettings = async function () {
+    var userSettings = await inquire("UserSettings");
 }
 
 //Fill lists with contents, usually from the server.
@@ -70,20 +122,6 @@ window.populateExplorer = function (container, content, contentClass, clickFunc)
         x = x[0];
         container.insertAdjacentHTML("beforeend", "<div class='" + contentClass + "' onclick=\"" + clickFunc + "\">" + x + "</div>")
     })
-}
-
-window.logout = async function () {
-    //Set session info.
-    client.ExPat.User = "Signed-Out";
-    client.ExPat.Session = "None";
-    updateCookie();
-
-    //Swap Login for Declaration.
-    document.getElementById("LogIn").removeAttribute("Hidden", "false");
-    document.getElementById("ExPatDeclaration").setAttribute("Hidden", "True");
-
-    clubDirect.innerHTML = "";
-    roomDirect.innerHTML = "";
 }
 
 window.inquire = async function (inquiry, context) {
@@ -104,19 +142,32 @@ window.loadRooms = async function (clubName) {
 
     activeClub = await inquire("ClubRooms", clubName);
 
-    populateExplorer(roomDirect, activeClub, "rooms", "setRoom(this.innerText)");
+    console.log(activeClub)
+    clubDeclaration.innerText = activeClub.Declaration;
+    populateExplorer(roomDirect, activeClub.Rooms, "rooms", "openRoom(this.innerText)");
 }
 
-window.setRoom = async function (room) {
+window.openRoom = async function (room) {
     //inquire about room details.
-    var room = activeClub[room];
+    var room = activeClub.Rooms[room];
     //Check Participance.
     if (room.Participants[client.ExPat.User] == "") {
-        var chatHTML = await fetch("../Chat.html");
+        var chatHTML = await fetch("../Chat/Chatroom.html");
         chatHTML = await chatHTML.text();
-        roomApp.innerHTML=chatHTML
+        roomApp.innerHTML = chatHTML
     } else roomApp.innerText = "Sorry, This room is private."
     //load room
     //load room settings
     //inquire club permissions?
+}
+
+window.createClub= async function (){
+    var newClubHTML = await fetch("../Chat/NewClub.html");
+        newClubHTML = await newClubHTML.text();
+        roomApp.innerHTML = newClubHTML
+        clubDeclaration.innerText="Blood is no thicker than water. Your life is your own to define, as are the people you keep near.\n - W.S.";
+}
+
+if (client.ExPat.Session) {
+    autoLogIn()
 }
