@@ -1254,7 +1254,11 @@ function removeRes(item) {
 function carryWeight() {
   var weight = document.getElementById("InvStats");
   var limit = parseInt(document.getElementById("CarryWeight").innerText);
-  var load = Array.from(pktWeights).map((x) => parseInt(x.innerText));
+  var load = Array.from(pktWeights).map((x) => {
+    console.log("Pocket Weight Value:");
+    console.log(x);
+    parseInt(x.innerText)
+  });
   var loadTotal = load.reduce(
     (acc, x) => acc + x,
     0
