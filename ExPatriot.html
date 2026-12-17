@@ -9,27 +9,31 @@
     rel="stylesheet">
 
 <div id="Page">
-    <div class="sections">
-        <div class="ClubDeclaration">
-            <div id="LogIn">
-                <input id="userName" placeholder="ID" />
-                <input id="password" placeholder="KEY" type="password" />
-                <button id="loginButton" onclick="logIn(userName.value,password.value)">Log In</button>
-            </div>
-            <div id="ExPatDeclaration" hidden>
-                <div>
-                    i|"'Keep, ancient lands, your storied pomp!' cries she
-                    With silent lips. 'Give me your tired, your poor,
-                    Your huddled masses yearning to breathe free,
-                    The wretched refuse of your teeming shore.
-                    Send these, the homeless, tempest-tost to me,
-                    I lift my lamp beside the golden door!'"|
+    <div class="sections" id="Explorer">
+        <div>
+            <div class="ClubDeclaration">
+                <div id="LogIn">
+                    <input id="userName" placeholder="ID" />
+                    <input id="password" placeholder="KEY" type="password" />
+                    <button id="loginButton" onclick="logIn(userName.value,password.value)">Log In</button>
                 </div>
-                <button onclick="logout()">Log Out</button>
+                <div id="ExPatDeclaration" hidden>
+                    <div>
+                        i|"'Keep, ancient lands, your storied pomp!' cries she
+                        With silent lips. 'Give me your tired, your poor,
+                        Your huddled masses yearning to breathe free,
+                        The wretched refuse of your teeming shore.
+                        Send these, the homeless, tempest-tost to me,
+                        I lift my lamp beside the golden door!'"|
+                    </div>
+                    <button onclick="logout()">Log Out</button>
+                </div>
+            </div>
+            <div id="ClubDirectory" class="explorerSect">
             </div>
         </div>
-        <div id="Explorer">
-            <div id="ClubDirectory" class="explorerSect">
+        <div>
+            <div class="ClubDeclaration" id="openClubDeclaration"> This is a penis!
             </div>
             <div id="ClubRooms" class="explorerSect">
             </div>
@@ -37,7 +41,36 @@
     </div>
     <div id="RoomApp" class="sections">
     </div>
-    <div id="RoomSettings" class="sections">
+    <div id="RoomSettings" class="sections" style="display:none;">
+        <div id="UserSettingsTabs">
+            <div class="SettingTab">User</div>
+        </div>
+
+        <div id="UserSettings">
+            <div id="userPenName">
+                <div id="UserSettingsNameDisplay"></div>
+                <div>Pen Name: <input /></div>
+            </div>
+            <div id="userColors"> -Colors-
+                <div>Primary: <input /></div>
+                <div>Accent: <input /></div>
+            </div>
+            <div id="userStylePresets"> -Style Presets-
+                <div>
+                    Ctrl + 1: <input />
+                    <button class="StyleAddButtons">+</button>
+                    <button class="StyleAddButtons">-</button>
+                </div>
+            </div>
+            <div id="userVolume"> -Volume-
+                <div>Notifications: <input type="range" /></div>
+                <div>Sound Effects: <input type="range" /></div>
+            </div>
+            <div id="userSettingsSaveLoad">
+                <button class="UserSettingsSaveLoadButtons">Save</button>
+                <button class="UserSettingsSaveLoadButtons">Reset</button>
+            </div>
+        </div>
     </div>
 
 </div>
@@ -63,8 +96,10 @@
         document.cookie = JSON.stringify(client);
     }
 
+    var clubDeclaration = openClubDeclaration;
     var clubDirect = ClubDirectory;
     var roomDirect = ClubRooms;
-    var roomApp = RoomApp
+    var roomApp = RoomApp;
+    var settings = RoomSettings;
     var activeClub
 </script>
