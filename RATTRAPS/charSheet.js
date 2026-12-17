@@ -8,7 +8,7 @@ var Exp = document.getElementsByClassName("EXPvalue");
 var TraitRanks = document.getElementsByClassName("realTrait");
 var worldTemp;
 var allPockets = document.getElementsByClassName("invContainer");
-var pktWeights = document.getElementsByClassName("INVconWGT");
+var pktWeights = document.getElementById("invDisContents").getElementsByClassName("INVconWGT");
 
 document.getElementById("SaveIndicator").style.background = "cyan";
 
